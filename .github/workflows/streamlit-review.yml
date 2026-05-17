@@ -18,40 +18,80 @@ jobs:
 
     steps:
 
+      ###################################################
+      # CHECKOUT CODE
+      ###################################################
+
       - name: Checkout Code
         uses: actions/checkout@v4
+
+      ###################################################
+      # SETUP PYTHON
+      ###################################################
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
+      ###################################################
+      # INSTALL REQUIREMENTS
+      ###################################################
+
       - name: Install Dependencies
         run: |
           pip install -r requirements.txt
+
+      ###################################################
+      # PYTHON VALIDATION
+      ###################################################
 
       - name: Validate Python Syntax
         run: |
           find . -name "*.py" -exec python -m py_compile {} \;
 
-      - name: Check Streamlit Usage
+      ###################################################
+      # STREAMLIT CHECK
+      ###################################################
+
+      - name: Detect Streamlit App
         run: |
 
-          echo "Checking Streamlit files..."
+          echo "Checking Streamlit imports..."
 
           if grep -Ri "import streamlit" . --include="*.py"; then
             echo "Streamlit app detected"
           fi
 
+      ###################################################
+      # SECRET SCAN
+      ###################################################
+
       - name: Secret Scan
         run: |
 
-          if grep -Ri "password=" .; then
+          echo "Scanning Python files for secrets..."
+
+          if grep -Ri "password=" . --include="*.py"; then
             echo "Hardcoded password found"
             exit 1
           fi
 
-      - name: Generate PR Review Comment
+          if grep -Ri "api_key" . --include="*.py"; then
+            echo "API key found"
+            exit 1
+          fi
+
+          if grep -Ri "token=" . --include="*.py"; then
+            echo "Token found"
+            exit 1
+          fi
+
+      ###################################################
+      # GENERATE PR COMMENT
+      ###################################################
+
+      - name: Generate PR Comment
         uses: actions/github-script@v7
         with:
           script: |
