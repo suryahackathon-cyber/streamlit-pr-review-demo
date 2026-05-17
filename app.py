@@ -18,3 +18,4 @@ name = st.text_input("Enter your name")
 
 if name:
     st.success(f"Hello {name}")
+     password="admin123"
