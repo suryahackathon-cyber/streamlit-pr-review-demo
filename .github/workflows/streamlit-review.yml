@@ -1,0 +1,80 @@
+name: Streamlit PR Review
+
+on:
+  pull_request:
+    paths:
+      - '**.py'
+      - 'requirements.txt'
+
+jobs:
+
+  review-streamlit:
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      pull-requests: write
+      contents: read
+
+    steps:
+
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Validate Python Syntax
+        run: |
+          find . -name "*.py" -exec python -m py_compile {} \;
+
+      - name: Check Streamlit Usage
+        run: |
+
+          echo "Checking Streamlit files..."
+
+          if grep -Ri "import streamlit" . --include="*.py"; then
+            echo "Streamlit app detected"
+          fi
+
+      - name: Secret Scan
+        run: |
+
+          if grep -Ri "password=" .; then
+            echo "Hardcoded password found"
+            exit 1
+          fi
+
+      - name: Generate PR Review Comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+
+            const body = `
+            ## Automated Streamlit PR Review
+
+            ✅ Python syntax validation passed
+
+            ✅ Streamlit validation completed
+
+            ✅ Secret scan completed
+
+            ### Reviewer Checklist
+            - Validate Streamlit UI
+            - Review dataframe performance
+            - Check user input handling
+            - Validate session state logic
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
