@@ -6,7 +6,7 @@ st.set_page_config(page_title="Demo App")
 st.title("Streamlit PR Review Demo")
 
 data = {
-    "Name": ["Surya", "John", "Mike"],
+    "Name": ["Surya", "Ram", "Ahshaya"],
     "Score": [90, 85, 78]
 }
 
